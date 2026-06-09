@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure AZ-900 Flashcards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --azure-blue: #0078D4;
+    --azure-deep: #003F7F;
+    --azure-light: #C7E0F4;
+    --surface: #F0F6FF;
+    --card-bg: #FFFFFF;
+    --card-back: #003F7F;
+    --text-primary: #1A1A2E;
+    --text-muted: #5A6B7B;
+    --border: #D0E4F5;
+    --shadow: 0 8px 32px rgba(0,120,212,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--azure-deep) 0%, var(--azure-blue) 100%);
+    color: #fff;
+    padding: 32px 24px 24px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  header p {
+    margin-top: 5px;
+    font-size: 0.88rem;
+    opacity: 0.75;
+    font-weight: 300;
+  }
+
+  /* Filter */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 20px 20px 0;
+    max-width: 700px;
+    width: 100%;
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    background: white;
+    color: var(--text-muted);
+    font-size: 0.80rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--azure-blue);
+    border-color: var(--azure-blue);
+    color: #fff;
+  }
+
+  /* Counter */
+  .counter {
+    margin-top: 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .counter span {
+    color: var(--azure-blue);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  /* Card stage */
+  .stage {
+    width: 100%;
+    max-width: 560px;
+    padding: 20px 20px 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-wrap {
+    perspective: 1000px;
+    width: 100%;
+    height: 300px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-wrap.flipped .card-inner { transform: rotateY(180deg); }
+
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%; height: 100%;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 28px 22px;
+  }
+
+  .card-front {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .card-back {
+    background: var(--card-back);
+    transform: rotateY(180deg);
+    color: #fff;
+    box-shadow: var(--shadow);
+  }
+
+  .card-category {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 16px;
+    width: fit-content;
+  }
+  .cat-costs   { background: #FFF3CD; color: #856404; }
+  .cat-tools   { background: #D1ECF1; color: #0C5460; }
+  .cat-sla     { background: #D4EDDA; color: #155724; }
+  .cat-preview { background: #E2D9F3; color: #432874; }
+  .card-back .card-category {
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.85);
+  }
+
+  .card-front h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .tap-hint {
+    font-size: 0.70rem;
+    color: var(--text-muted);
+    text-align: right;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .card-back p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    opacity: 0.93;
+    flex: 1;
+    overflow: auto;
+  }
+  .card-back p::-webkit-scrollbar { width: 4px; }
+  .card-back p::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+
+
+  /* Top border per category */
+  .card-front.b-costs   { border-top: 3px solid #FFC107; }
+  .card-front.b-tools   { border-top: 3px solid #17A2B8; }
+  .card-front.b-sla     { border-top: 3px solid #28A745; }
+  .card-front.b-preview { border-top: 3px solid #6F42C1; }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 20px 40px;
+  }
+  .nav-btn {
+    padding: 10px 28px;
+    border: 2px solid var(--azure-blue);
+    border-radius: 24px;
+    background: transparent;
+    color: var(--azure-blue);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    min-width: 100px;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: var(--azure-blue);
+    color: #fff;
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .nav-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .dot.active {
+    background: var(--azure-blue);
+    transform: scale(1.3);
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    width: 100%;
+    max-width: 560px;
+    padding: 0 20px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--azure-blue), #50E6FF);
+    border-radius: 4px;
+    transition: width 0.35s ease;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    padding: 60px 20px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Azure AZ-900 Flashcards</h1>
+  <p>Costs · Tools · SLAs · Preview Program</p>
+</header>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('costs', this)">Costs</button>
+  <button class="filter-btn" onclick="setFilter('tools', this)">Tools</button>
+  <button class="filter-btn" onclick="setFilter('sla', this)">SLAs</button>
+  <button class="filter-btn" onclick="setFilter('preview', this)">Preview</button>
+</div>
+
+<div class="counter">Card <span id="cur">1</span> of <span id="tot">20</span></div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+</div>
+
+<div class="stage">
+  <div class="card-wrap" id="card" onclick="flipCard()">
+    <div class="card-inner">
+      <div class="card-front" id="cf">
+        <span class="card-category" id="cf-cat"></span>
+        <h3 id="cf-q"></h3>
+        <div class="tap-hint">tap to reveal</div>
+      </div>
+      <div class="card-back" id="cb">
+        <span class="card-category" id="cb-cat"></span>
+        <p id="cb-a"></p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="empty" id="empty">No cards in this category.</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev-btn" onclick="go(-1)">Prev</button>
+  <div class="nav-dots" id="dots"></div>
+  <button class="nav-btn" id="next-btn" onclick="go(1)">Next</button>
+</div>
+
+<script>
+const ALL_CARDS = [
+  { cat:'costs', q:'What is Factor #1 affecting Azure cost?', a:'<strong>Resource Type.</strong> Costs are resource-specific. Each resource has meters that track usage, and the number of meters depends on the resource type (e.g., a VM has CPU, RAM, and storage meters).' },
+  { cat:'costs', q:'What are the 3 Azure service/contract types that affect billing?', a:'<strong>Services (Factor #2):</strong><br>• <strong>Enterprise Agreement</strong> – discounted rates for large orgs<br>• <strong>Web Direct</strong> – pay directly via portal<br>• <strong>CSP</strong> – through a certified partner/reseller' },
+  { cat:'costs', q:'How does Location affect Azure costs?', a:'<strong>Factor #3 — Location.</strong> Azure is globally distributed. The same service can have different prices in different regions (e.g., East US may be cheaper than West Europe).' },
+  { cat:'costs', q:'What is the Bandwidth pricing rule in Azure?', a:'<strong>Factor #4 — Bandwidth:</strong><br>✓ <strong>Inbound</strong> (data going INTO Azure) → <strong>Free</strong><br>✗ <strong>Outbound</strong> (data going OUT of Azure) → <strong>Charged</strong>, based on Zones' },
+  { cat:'costs', q:'What are Azure Reservations and how much can you save?', a:'<strong>Factor #5 — Reserved Instances.</strong> Commit to a 1-year or 3-year plan instead of pay-as-you-go. Savings can reach <strong>up to 72%</strong>. Best for stable, always-on workloads.' },
+  { cat:'costs', q:'What is Azure Hybrid Use Benefit (HUB)?', a:'<strong>Factor #6 — Azure Hybrid Benefit.</strong> For customers with <strong>Software Assurance</strong>, you can use existing on-premises licenses (Windows Server, SQL Server) on Azure at a reduced cost.' },
+  { cat:'tools', q:'What is the Azure Pricing Calculator used for?', a:'A tool to <strong>estimate the cost</strong> of Azure products <em>before</em> you deploy them. Configurable options: Region, Tier, Billing options, Support options, Programs & offers, Dev/Test pricing.' },
+  { cat:'tools', q:'What is the TCO Calculator and who is it for?', a:'<strong>Total Cost of Ownership Calculator.</strong> Compares on-premises infrastructure costs vs. Azure cloud costs to estimate <strong>migration savings</strong>. Aimed at decision-makers and management.' },
+  { cat:'tools', q:'Pricing Calculator vs TCO Calculator — key difference?', a:'<strong>Pricing Calculator:</strong> "How much will Azure cost me?" — planning Azure spend.<br><br><strong>TCO Calculator:</strong> "How much will I save by moving to Azure?" — comparing cloud vs. on-prem.' },
+  { cat:'tools', q:'What are the 5 features of Azure Cost Management?', a:'1. <strong>Reporting</strong> – billing reports<br>2. <strong>Data Enrichment</strong> – deeper cost analysis<br>3. <strong>Budgets</strong> – set spending limits<br>4. <strong>Alerting</strong> – notify when limits exceeded<br>5. <strong>Recommendations</strong> – cost optimization tips' },
+  { cat:'tools', q:'List the 7 strategies for minimizing Azure costs.', a:'1. <strong>Perform</strong> cost analyses (Pricing + TCO)<br>2. <strong>Monitor</strong> with Azure Advisor<br>3. <strong>Use</strong> spending limits<br>4. <strong>Use</strong> Reservations & HUB<br>5. <strong>Choose</strong> low-cost regions<br>6. <strong>Keep</strong> up-to-date on offers<br>7. <strong>Apply</strong> tags to identify cost owners' },
+  { cat:'tools', q:'What is Azure Advisor and how does it help with costs?', a:'Azure Advisor analyzes your environment and provides <strong>personalized recommendations</strong> to optimize cost, performance, reliability, and security. For costs, it flags underutilized resources (e.g., oversized VMs).' },
+  { cat:'tools', q:'What is Azure Updates and what statuses does it show?', a:'A portal to track all Azure product and feature updates, roadmaps, and availability.<br><br>Three statuses:<br>• <strong>Now Available</strong><br>• <strong>In Preview</strong><br>• <strong>In Development</strong><br><br>Also supports <strong>RSS feed</strong> subscriptions.' },
+  { cat:'sla', q:'What does SLA stand for and what does it describe?', a:'<strong>Service Level Agreement.</strong> Describes Microsoft\'s commitments for <strong>uptime and connectivity</strong> of Azure services. It is a formal contract guaranteeing a minimum availability percentage.' },
+  { cat:'sla', q:'What is the monthly downtime for each SLA tier?', a:'99% → <strong>7h 18m 17s</strong><br>99.5% → <strong>3h 39m 8s</strong><br>99.9% → <strong>43m 49s</strong><br>99.95% → <strong>21m 54s</strong><br>99.99% → <strong>4m 22s</strong><br>99.999% → <strong>26 seconds</strong>' },
+  { cat:'sla', q:'Do free or preview Azure services have an SLA?', a:'<strong>No.</strong> Free and Preview features/services do <strong>not</strong> offer SLAs. Microsoft has no obligation to guarantee uptime for these. Never use Preview services in a production environment.' },
+  { cat:'sla', q:'What is Composite SLA and why does it matter?', a:'When combining services, the overall SLA is the <strong>product</strong> of individual SLAs — always lower than any single one.<br><br>Example: 99.95% × 99.99% = <strong>99.94%</strong><br><br>More services = lower composite SLA.' },
+  { cat:'sla', q:'What TWO actions raise your SLA?', a:'1. <strong>Availability Zones</strong> — Deploy across multiple zones; if one fails, others continue. Raises VM SLA from 99.9% to <strong>99.99%</strong>.<br><br>2. <strong>Redundant Systems</strong> — Duplicate resources so failover is seamless.' },
+  { cat:'sla', q:'What TWO actions lower your SLA?', a:'1. <strong>Adding more services</strong> — Each additional service multiplies the SLA, reducing the composite result.<br><br>2. <strong>Choosing free or non-SLA services</strong> — Free/Preview services have no guarantee, weakening the overall SLA.' },
+  { cat:'sla', q:'What compensation do you get if Azure violates its SLA?', a:'You receive <strong>Service Credits</strong> (discount on monthly bill):<br><br>Uptime &lt; 99.9% → <strong>10%</strong> credit<br>Uptime &lt; 99% → <strong>25%</strong> credit<br>Uptime &lt; 95% → <strong>100%</strong> credit' },
+  { cat:'preview', q:'What is the Azure Preview Program?', a:'Allows users to test <strong>beta and pre-release</strong> features, products, services, software, and regions before official release, in exchange for providing feedback to Microsoft.' },
+  { cat:'preview', q:'Public Preview vs Generally Available (GA) — what is the difference?', a:'<strong>Public Preview:</strong> All customers can evaluate. No SLA. Not for production. May change or be cancelled.<br><br><strong>GA:</strong> Officially released. Has SLA. Production-ready. Region availability may vary.' },
+  { cat:'preview', q:'Why should you NOT use Preview services in Production?', a:'Preview services have <strong>no SLA</strong>, meaning Microsoft does not guarantee uptime or reliability. They can be changed or discontinued at any time. Always wait for <strong>GA status</strong> before using in production.' },
+];
+
+const CAT_LABELS = { costs:'Costs', tools:'Tools', sla:'SLA', preview:'Preview' };
+
+let filtered = [...ALL_CARDS];
+let current = 0;
+let isFlipped = false;
+
+function setFilter(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filtered = cat === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.cat === cat);
+  current = 0;
+  render();
+}
+
+function go(dir) {
+  current = Math.max(0, Math.min(filtered.length - 1, current + dir));
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  render();
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('card').classList.toggle('flipped', isFlipped);
+}
+
+function render() {
+  const empty = document.getElementById('empty');
+  const stage = document.querySelector('.stage');
+  const nav   = document.querySelector('.nav');
+
+  if (filtered.length === 0) {
+    empty.style.display = 'block';
+    stage.style.display = 'none';
+    nav.style.display   = 'none';
+    document.querySelector('.counter').style.display = 'none';
+    document.querySelector('.progress-wrap').style.display = 'none';
+    return;
+  }
+
+  empty.style.display  = 'none';
+  stage.style.display  = 'flex';
+  nav.style.display    = 'flex';
+  document.querySelector('.counter').style.display = 'block';
+  document.querySelector('.progress-wrap').style.display = 'block';
+
+  const card = filtered[current];
+  const cat  = card.cat;
+
+  // front
+  const cfCat = document.getElementById('cf-cat');
+  cfCat.textContent = CAT_LABELS[cat];
+  cfCat.className   = 'card-category cat-' + cat;
+
+  const cf = document.getElementById('cf');
+  cf.className = 'card-front b-' + cat;
+
+  document.getElementById('cf-q').textContent = card.q;
+
+  // back
+  const cbCat = document.getElementById('cb-cat');
+  cbCat.textContent = CAT_LABELS[cat];
+  cbCat.className   = 'card-category';
+
+  document.getElementById('cb-a').innerHTML  = card.a;
+  
+
+  // counter & progress
+  document.getElementById('cur').textContent = current + 1;
+  document.getElementById('tot').textContent = filtered.length;
+  document.getElementById('prog').style.width = ((current + 1) / filtered.length * 100) + '%';
+
+  // nav buttons
+  document.getElementById('prev-btn').disabled = current === 0;
+  document.getElementById('next-btn').disabled = current === filtered.length - 1;
+
+  // dots (max 10 visible)
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  const max = Math.min(filtered.length, 10);
+  for (let i = 0; i < max; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === (current % max) ? ' active' : '');
+    dots.appendChild(d);
+  }
+}
+
+// keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+  else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+});
+
+render();
+</script>
+</body>
+</html>
